@@ -218,7 +218,7 @@ function manchete() {
   $('manchete').textContent = `Quem chega da Argentina perde ${num(arg.efeito)} de nota; de Portugal, ${num(por.efeito)}; da Série B, ${num(sb.efeito)}`;
 }
 
-fetch('dados.json').then(r => r.json()).then(d => {
+fetch('dados.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
   D = d;
   $('atualizado').textContent = 'Atualizado em ' + dataBR(d.gerado_em);
   manchete(); ligas(); validacao();
