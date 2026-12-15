@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quanto rende quem chega</title>
+<meta name="claude:search" content="Quanto cai a nota de um jogador que chega ao Campeonato Brasileiro vindo de outra liga, estimado comparando o mesmo jogador em ligas diferentes. Mostra o fator de cada liga com faixa de confiança, um simulador que converte a nota de lá para a Série A, a lista de reforços com previsto e real e a checagem do modelo. Parecido com fatores de conversão entre ligas usados em scouting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1210;--surface:#141d1a;--line:#26332e;--fg:#eaf1ee;--muted:#9bada6;--accent:#43c493;--hot:#ff8f6b;--warn:#f2c14e;
+--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);overflow-x:clip}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:clamp(28px,3.4vw,38px)}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.topo{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);padding-top:18px}
+.topo a{color:var(--muted);text-decoration:none}
+header h1{font-size:clamp(34px,5vw,52px);max-width:22ch;margin-top:18px}
+header p{color:var(--muted);max-width:66ch;margin:12px 0 0}
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,40px);margin-top:26px;align-items:start}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.painel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.painel h3{font-size:24px}
+.sub{font-size:14px;color:var(--muted);margin:2px 0 12px}
+.ligas{display:grid;gap:2px}
+.lg{display:grid;grid-template-columns:200px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.lg .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.lg.baixa .n,.lg.baixa .v{color:var(--muted)}
+.lg.ref .n{color:var(--accent);font-weight:600}
+.trilho{position:relative;height:18px}
+.trilho .ci{position:absolute;top:8px;height:2px;background:var(--muted);opacity:.7}
+.trilho .bar{position:absolute;top:3px;height:12px;border-radius:3px;background:var(--hot)}
+.lg.baixa .bar{background:#5b4a43}
+.trilho .zero{position:absolute;top:0;bottom:0;width:1px;background:var(--fg);opacity:.35}
+.eixo{display:grid;grid-template-columns:200px minmax(0,1fr) 56px;gap:10px;font-size:12px;color:var(--muted)}
+.eixo div{display:flex;justify-content:space-between}
+@media(max-width:520px){.lg,.eixo{grid-template-columns:118px minmax(0,1fr) 48px}.tag{display:block;margin:0}}
+.tag{font-size:12px;color:var(--warn);margin-left:4px}
+.sim label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+.sim select,.sim input[type=number]{width:100%;font:16px var(--body);min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.sim .linha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--hot)}
+.res{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.res b{display:block;font:800 56px/1 var(--display);color:var(--hot)}
+.res p{margin:6px 0 0;font-size:15px}
+.res .m{color:var(--muted);font-size:14px}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.kpis{display:flex;flex-wrap:wrap;gap:18px 44px;margin-top:18px}
+.kpis b{display:block;font:700 44px/1 var(--display)}
+.kpis span{font-size:14px;color:var(--muted);max-width:28ch;display:block}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:600 13px var(--body);color:var(--muted);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+td.d{font-weight:600}
+.pos{color:var(--accent)}.neg{color:var(--hot)}
+.filtro{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.filtro select{font:16px var(--body);min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.texto{max-width:70ch}
+.texto p{margin:10px 0}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}td,th{padding:6px 4px}.esconde{display:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="topo"><a href="https://1921riuler.github.io/">@1921riuler</a><span id="atualizado"></span></div>
+  <h1 id="manchete">Quanto rende quem chega de outra liga</h1>
+  <p>Comparando o mesmo jogador em ligas diferentes, dá para medir quanto a nota dele muda ao vir para a Série A. Barras mais longas são ligas em que é mais fácil ter nota alta. A linha fina é a faixa de confiança (90%).</p>
+  <div class="hero">
+   <div class="painel">
+    <h3>Quanto a nota cai ao vir para a Série A</h3>
+    <div class="sub">Em pontos de nota da API-Football (escala 0-10). Em cinza: amostra pequena ou faixa larga demais.</div>
+    <div class="ligas" id="ligas"></div>
+    <div class="eixo" id="eixo"></div>
+   </div>
+   <div class="painel sim">
+    <h3>Simulador</h3>
+    <div class="sub">Converta a nota de um jogador para a Série A.</div>
+    <label for="s-liga">Liga de origem</label>
+    <select id="s-liga"></select>
+    <div class="linha">
+     <div><label for="s-pos">Posição</label>
+      <select id="s-pos"><option>Atacante</option><option>Meio-campista</option><option>Defensor</option><option>Goleiro</option></select></div>
+     <div><label for="s-nota">Nota lá</label><input type="number" id="s-nota" min="5" max="9" step="0.05" value="7.00"></div>
+    </div>
+    <div class="res" id="s-res"></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" style="background:var(--surface);border-block:1px solid var(--line)">
+ <div class="wrap">
+  <h2 id="val-titulo">O modelo acerta?</h2>
+  <p class="texto" style="color:var(--muted)">Teste honesto: escondemos a Série A 2026 dos jogadores que chegaram de outra liga, estimamos os fatores sem eles e comparamos a previsão com a nota real.</p>
+  <div class="kpis" id="kpis"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Os reforços, um a um</h2>
+  <p class="texto" style="color:var(--muted)">Quem chegou à Série A de 2024 a 2026 vindo de outra liga (sem a Série B), com a nota da temporada anterior, a prevista pelo modelo e a real.</p>
+  <div class="filtro"><label for="f-liga" style="color:var(--muted);font-size:14px">Liga de origem</label><select id="f-liga"></select><span id="f-n" style="color:var(--muted);font-size:14px"></span></div>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>Jogador</th><th>De</th><th class="esconde">Para</th><th>Ano</th><th>Nota lá</th><th>Prevista</th><th>Real</th><th>Real − prevista</th></tr></thead>
+    <tbody id="cheg"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="border-top:1px solid var(--line)">
+ <div class="wrap texto">
+  <h2>Como funciona</h2>
+  <p>Cada temporada de um jogador (com pelo menos 450 minutos) é tratada como nível do jogador + efeito da liga + tempo. Como o mesmo jogador aparece em ligas diferentes, o nível dele se cancela e sobra o efeito da liga. Quem passou por duas ou mais ligas forma uma rede: um jogador que foi da Argentina para a MLS também ajuda a medir a Argentina contra o Brasil. Por isso ligas com poucos jogadores vindos direto ao Brasil ainda têm estimativa.</p>
+  <p>A faixa de confiança vem de refazer a conta 300 vezes sorteando jogadores. A especificação (desde quando usar dados e se controla o tempo) foi escolhida pelo teste acima, não pelo resultado mais bonito.</p>
+  <p><b>Limitações.</b> A nota da API depende de quantas estatísticas cada liga tem. Em ligas com cobertura menor a escala muda, e isso explica resultados estranhos como o Paraguai parecer tão difícil quanto a Série A. Quem troca de liga não é sorteado: costuma ser quem foi bem, o que puxa a nota para baixo no ano seguinte. O fator de G+A por 90 minutos foi testado e não previu melhor do que "rende igual", então não está no simulador. A API só informa a idade atual, então dentro de um mesmo jogador idade e ano se confundem.</p>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <p>Dados: API-Football, 23 ligas, 2022-2026, organizados na <a href="https://1921riuler.github.io/base-futebol-br/">base de futebol em dbt + DuckDB</a>. Código: <a href="https://github.com/1921riuler/base-futebol-br/tree/main/analises/ligas">analises/ligas</a>. @1921riuler</p>
+ </div>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (x, c = 2) => x.toFixed(c).replace('.', ',');
+const sinal = (x, c = 2) => (x > 0 ? '+' : x < 0 ? '−' : '') + num(Math.abs(x), c);
+const dataBR = s => { const [a, m, d] = s.split('-'); return `${+d}/${m}/${a}`; };
+const REF = 'Brasil - Série A';
+const nomeLiga = u => u.replace('Brasil - ', '');
+let D;
+
+function confiabilidade(e) {
+  const larg = e.p95 - e.p05;
+  if (e.rede < 30 || larg > 0.3 || e.diretas < 3) return 'baixa';
+  return 'ok';
+}
+
+function ligas() {
+  const L = Object.entries(D.efeitos).sort((a, b) => b[1].efeito - a[1].efeito);
+  const max = Math.max(...L.map(([, e]) => e.p95)), min = Math.min(0, ...L.map(([, e]) => e.p05));
+  const x = v => ((v - min) / (max - min) * 100).toFixed(2) + '%';
+  $('ligas').innerHTML = L.map(([u, e]) => {
+    const ref = u === REF, cf = ref ? 'ref' : confiabilidade(e);
+    const de = Math.min(0, e.efeito), ate = Math.max(0, e.efeito);
+    const tip = ref ? 'referência' : `${e.diretas} jogadores direto com a Série A, ${e.rede} na rede`;
+    return `<div class="lg ${cf}" title="${esc(tip)}"><span class="n">${esc(nomeLiga(u))}${cf === 'baixa' ? '<span class="tag">pouco confiável</span>' : ''}</span>
+      <div class="trilho"><div class="zero" style="left:${x(0)}"></div>
+      ${ref ? '' : `<div class="bar" style="left:${x(de)};width:calc(${x(ate)} - ${x(de)})"></div><div class="ci" style="left:${x(e.p05)};width:calc(${x(e.p95)} - ${x(e.p05)})"></div>`}</div>
+      <span class="v">${ref ? '0' : sinal(-e.efeito)}</span></div>`;
+  }).join('');
+  $('eixo').innerHTML = `<span></span><div><span>${sinal(-min, 1)}</span><span>${sinal(-max, 1)}</span></div><span></span>`;
+}
+
+function percentil(pos, nota) {
+  const p = D.serie_a_percentis[pos];
+  let k = 0;
+  while (k < 100 && p[k + 1] <= nota) k++;
+  return k;
+}
+
+function simular() {
+  const u = $('s-liga').value, pos = $('s-pos').value, nota = parseFloat($('s-nota').value);
+  const e = D.efeitos[u];
+  if (!e || !isFinite(nota)) { $('s-res').innerHTML = '<p class="m">Informe uma nota entre 5 e 9.</p>'; return; }
+  const prev = nota - e.efeito, lo = nota - e.p95, hi = nota - e.p05;
+  const pc = percentil(pos, prev);
+  const cf = confiabilidade(e);
+  $('s-res').innerHTML = `<b>${num(prev)}</b>
+    <p>nota esperada na Série A (faixa ${num(lo)} a ${num(hi)})</p>
+    <p class="m">Entre os ${esc(pos.toLowerCase())}s da Série A 2025-2026 com 900+ minutos, ficaria acima de ${pc}% deles.${cf === 'baixa' ? ' Atenção: estimativa pouco confiável para esta liga.' : ''}</p>`;
+}
+
+function chegadas() {
+  const f = $('f-liga').value;
+  const L = D.chegadas.filter(c => c.nota_antes != null && c.nota_depois != null && c.nota_prevista != null && (!f || c.liga === f))
+    .sort((a, b) => b.temporada - a.temporada || (b.nota_depois - b.nota_prevista) - (a.nota_depois - a.nota_prevista));
+  $('f-n').textContent = `${L.length} jogadores`;
+  $('cheg').innerHTML = L.map(c => {
+    const d = c.nota_depois - c.nota_prevista;
+    return `<tr><td>${esc(c.nome)}</td><td>${esc(c.de)} <span style="color:var(--muted)">(${esc(nomeLiga(c.liga))})</span></td><td class="esconde">${esc(c.para)}</td>
+      <td>${c.temporada}</td><td>${num(+c.nota_antes)}</td><td>${num(c.nota_prevista)}</td><td>${num(+c.nota_depois)}</td>
+      <td class="d ${d >= 0 ? 'pos' : 'neg'}">${sinal(d)}</td></tr>`;
+  }).join('');
+}
+
+function validacao() {
+  const v = D.validacao_nota;
+  const ganho = (1 - v.erro_medio_modelo / v.erro_medio_ingenuo) * 100;
+  const ga = D.comparacao_especificacoes.filter(s => s.metrica === 'ga90' && s.desde === v.desde && s.idade === v.idade)[0];
+  $('kpis').innerHTML = [
+    [num(ganho, 0) + '%', `menos erro que "rende igual ao que rendia lá", em ${v.jogadores} reforços de 2026`],
+    [sinal(D.vies_validacao), 'foi quanto os reforços de 2026 renderam abaixo da previsão: o fator ainda pode estar subestimado'],
+    [ga ? num(ga.erro_medio_modelo) + ' × ' + num(ga.erro_medio_ingenuo) : '—', 'erro em G+A/90 com e sem fator: empate, por isso fica fora do simulador']
+  ].map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('val-titulo').textContent = `O modelo acerta? Melhor que a regra simples, mas ainda otimista`;
+}
+
+function manchete() {
+  const e = D.efeitos, arg = e['Argentina'], sb = e['Brasil - Série B'], por = e['Portugal'];
+  $('manchete').textContent = `Quem chega da Argentina perde ${num(arg.efeito)} de nota; de Portugal, ${num(por.efeito)}; da Série B, ${num(sb.efeito)}`;
+}
+
+fetch('dados.json').then(r => r.json()).then(d => {
+  D = d;
+  $('atualizado').textContent = 'Atualizado em ' + dataBR(d.gerado_em);
+  manchete(); ligas(); validacao();
+  const opts = Object.entries(d.efeitos).filter(([u]) => u !== REF).sort((a, b) => nomeLiga(a[0]).localeCompare(nomeLiga(b[0]), 'pt'));
+  $('s-liga').innerHTML = opts.map(([u]) => `<option value="${esc(u)}"${u === 'Argentina' ? ' selected' : ''}>${esc(nomeLiga(u))}</option>`).join('');
+  const origens = [...new Set(d.chegadas.map(c => c.liga))].sort((a, b) => a.localeCompare(b, 'pt'));
+  $('f-liga').innerHTML = '<option value="">Todas</option>' + origens.map(u => `<option value="${esc(u)}">${esc(nomeLiga(u))}</option>`).join('');
+  ['s-liga', 's-pos', 's-nota'].forEach(id => $(id).addEventListener('input', simular));
+  $('f-liga').addEventListener('input', chegadas);
+  simular(); chegadas();
+}).catch(() => { $('manchete').textContent = 'Não foi possível carregar os dados'; });
+}
+</script>
+<script data-goatcounter="https://1921riuler.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
