@@ -132,7 +132,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 
 <footer class="band">
  <div class="wrap">
-  <p>Dados: API-Football, 23 ligas, 2022-2026, organizados na <a href="https://1921riuler.github.io/base-futebol-br/">base de futebol em dbt + DuckDB</a>. Código: <a href="https://github.com/1921riuler/base-futebol-br/tree/main/analises/ligas">analises/ligas</a>. @1921riuler</p>
+  <p>Dados: API-Football, 28 ligas (as cinco grandes da Europa entraram em dezembro de 2026), 2022-2026, organizados na <a href="https://1921riuler.github.io/base-futebol-br/">base de futebol em dbt + DuckDB</a>. Código: <a href="https://github.com/1921riuler/base-futebol-br/tree/main/analises/ligas">analises/ligas</a>. @1921riuler</p>
  </div>
 </footer>
 
@@ -144,7 +144,7 @@ const num = (x, c = 2) => x.toFixed(c).replace('.', ',');
 const sinal = (x, c = 2) => (x > 0 ? '+' : x < 0 ? '−' : '') + num(Math.abs(x), c);
 const dataBR = s => { const [a, m, d] = s.split('-'); return `${+d}/${m}/${a}`; };
 const REF = 'Brasil - Série A';
-const nomeLiga = u => u.replace('Brasil - ', '');
+const nomeLiga = u => ({'Inglaterra': 'Inglaterra (Premier League)', 'Itália': 'Itália (Serie A)', 'Alemanha': 'Alemanha (Bundesliga)', 'França': 'França (Ligue 1)', 'Espanha - La Liga': 'Espanha (La Liga)', 'Espanha - Segunda División': 'Espanha (Segunda División)'}[u] || u.replace('Brasil - ', ''));
 let D;
 
 function confiabilidade(e) {
